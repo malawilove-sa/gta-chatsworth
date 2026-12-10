@@ -1,61 +1,50 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>GTA Chatsworth</title>
-<style>body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial;overflow:hidden;touch-action:none}canvas{display:block}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px;background:rgba(0,0,0,.7);z-index:9;font-weight:bold;font-size:14px}#bar{position:fixed;top:32px;left:8px;right:8px;display:flex;gap:6px;z-index:9}.fill{height:10px;border-radius:5px;background:#333;flex:1;overflow:hidden}.fill i{display:block;height:100%}#controls{position:fixed;bottom:8px;left:0;right:0;display:flex;justify-content:space-between;padding:0 8px;z-index:9;pointer-events:none}.joy{width:110px;height:110px;background:rgba(255,255,255,.2);border-radius:50%;position:relative;pointer-events:auto}.knob{width:50px;height:50px;background:#fff;border-radius:50%;position:absolute;left:30px;top:30px}.btn{width:64px;height:64px;border-radius:50%;border:none;font-size:20px;font-weight:bold;background:#fff;pointer-events:auto}.btn2{background:#ffd600}.btn3{background:#ff3b3b;color:#fff}#mission{position:fixed;top:58px;left:8px;background:rgba(0,0,0,.8);padding:8px 10px;border-radius:10px;font-size:13px;z-index:9;max-width:260px}#start{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;padding:20px}#start button{background:#ffd600;border:none;padding:18px 34px;border-radius:30px;font-weight:bold;font-size:20px;cursor:pointer}</style></head>
-<body><div id="hud"><span>GTA CHATSWORTH</span><span>💰 R<span id="cash">0</span></span><span>⭐<span id="starsTxt"></span></span><span id="modeTxt">ON FOOT</span></div>
-<div id="bar"><div class="fill"><i id="hpBar" style="background:#4caf50;width:100%"></i></div><div class="fill"><i id="carBar" style="background:#2196F3;width:100%"></i></div></div>
-<div id="mission">🎯 <b id="missionTxt">Find a car!</b><br><span id="msgTxt" style="color:#ffd600">Welcome to Chatsworth!</span></div>
-<canvas id="g" width="900" height="600"></canvas>
-<div id="controls"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div style="display:flex;gap:8px;align-items:flex-end"><button class="btn btn2" id="enterBtn">ENTER</button><button class="btn btn3" id="shootBtn">🔫</button></div></div>
-<div id="start"><h1 style="font-size:42px;margin:0">GTA<br><span style="color:#ffd600">CHATSWORTH</span></h1><p>Durban • Arena Park • Westcliff • Montford</p><p>Walk • Drive • Shoot • Escape Police<br>Earn Money • Complete Missions</p><button id="startBtn">▶ START GAME</button><p style="font-size:12px;opacity:.7">Joystick to move • ENTER to get in car • 🔫 to shoot</p></div>
+   <!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>GTA Chatsworth 3D</title>
+<style>body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}canvas{display:block}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px;background:rgba(0,0,0,.6);z-index:9;font-weight:bold}#mission{position:fixed;top:48px;left:8px;background:rgba(0,0,0,.8);padding:10px;border-radius:10px;z-index:9;font-size:14px}#controls{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;z-index:9}.joy{width:120px;height:120px;background:rgba(255,255,255,.2);border-radius:50%;position:relative}.knob{width:54px;height:54px;background:#fff;border-radius:50%;position:absolute;left:33px;top:33px}.btn{width:70px;height:70px;border-radius:50%;border:none;font-size:20px;font-weight:bold;background:#fff}.btn2{background:#ffd600}.btn3{background:#ff3b3b;color:#fff}#start{position:fixed;inset:0;background:linear-gradient(#111,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;padding:20px}#start button{background:#ffd600;border:none;padding:18px 34px;border-radius:30px;font-weight:bold;font-size:20px}</style></head>
+<body><div id="hud"><span>GTA CHATSWORTH 3D</span><span>💰 R<span id="cash">0</span></span><span>⭐<span id="stars"></span></span><span id="mode">ON FOOT</span></div>
+<div id="mission">🎯 <b id="mt">Find a car!</b><br><span id="msg" style="color:#ffd600">Welcome to Chatsworth!</span></div>
+<div id="controls"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div style="display:flex;gap:8px;align-items:flex-end"><button class="btn btn2" id="enter">ENTER</button><button class="btn btn3" id="shoot">🔫</button></div></div>
+<div id="start"><h1 style="font-size:48px;margin:0">GTA<br><span style="color:#ffd600">CHATSWORTH 3D</span></h1><p>Real Buildings • Real Roads • Real People<br>Durban - Arena Park - Westcliff - Montford</p><button id="startBtn">▶ START GAME</button><p>Walk • Drive • Shoot • Missions</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-var cv=document.getElementById('g'),ctx=cv.getContext('2d');var W=3000,H=3000,started=false;
-var cash=0;try{cash=JSON.parse(localStorage.getItem('gtaChat')||'{"cash":0}').cash||0}catch(e){cash=0;}
-var P={x:1500,y:1500,hp:100,onFoot:true,car:null,ang:0};var stars=0,mission=0;
-var missions=['Find a car and get in!','Drive to CHATSWORTH CENTRE!','Pick up passenger at ARENA PARK!','Escape police - Lose your stars!','Go to R.K KHAN HOSPITAL'];
-var cars=[];var cols=['#ff3b3b','#2196F3','#ffd600','#fff','#ff9800','#9c27b0','#00bcd4'];
-for(var i=0;i<18;i++)cars.push({x:150+Math.random()*2700,y:150+Math.random()*2700,ang:Math.random()*6,col:cols[i%7],hp:100,dead:false});
-var cops=[];var bullets=[];var peds=[];for(var i=0;i<25;i++)peds.push({x:Math.random()*3000,y:Math.random()*3000,hp:100});
-var buildings=[];var names=['CHATSWORTH CENTRE','R.K KHAN HOSPITAL','CHATSWORTH POLICE','ARENA PARK HALL','WESTCLIFF FLATS','MONTFORD MALL','HAVENSIDE SCHOOL','SILVERGLEN'];
-for(var i=0;i<28;i++)buildings.push({x:200+Math.random()*2600,y:200+Math.random()*2600,w:120+Math.random()*120,h:100+Math.random()*100,n:names[i%8]});
-function msg(t){document.getElementById('msgTxt').innerText=t;}
-function sayMission(){document.getElementById('missionTxt').innerText='Mission '+(mission+1)+'/5: '+missions[mission];}
-sayMission();
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,80,250);
+var cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,500);var ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.8));var sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(50,100,50);scene.add(sun);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x4caf50}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+function road(w,l,x,z,rot){var r=new THREE.Mesh(new THREE.PlaneGeometry(w,l),new THREE.MeshLambertMaterial({color:0x333333}));r.rotation.x=-Math.PI/2;r.rotation.z=rot||0;r.position.set(x,0.05,z);scene.add(r);for(var i=-l/2;i<l/2;i+=8){var line=new THREE.Mesh(new THREE.PlaneGeometry(0.5,3),new THREE.MeshBasicMaterial({color:0xffffff}));line.rotation.x=-Math.PI/2;line.rotation.z=rot||0;line.position.set(x,0.1,z+i);scene.add(line);}return r;}
+road(14,600,0,0);road(600,14,0,0);road(14,600,80,0);road(600,14,0,80);road(14,600,-80,0);road(600,14,0,-80);
+function building(x,z,w,h,d,color,name){var g=new THREE.Group();var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:color}));b.position.y=h/2;b.castShadow=true;g.add(b);var winMat=new THREE.MeshLambertMaterial({color:0x90caf9});for(var y=4;y<h;y+=6)for(var xx=-w/2+3;xx<w/2-2;xx+=6){var win=new THREE.Mesh(new THREE.BoxGeometry(3,3,0.5),winMat);win.position.set(xx,y,d/2+0.3);g.add(win);}var roof=new THREE.Mesh(new THREE.BoxGeometry(w+2,1,d+2),new THREE.MeshLambertMaterial({color:0x222222}));roof.position.y=h+0.5;g.add(roof);g.position.set(x,0,z);scene.add(g);return g;}
+building(-40,-40,30,35,30,0xffcc80);building(40,-40,25,25,25,0xef9a9a);building(-40,40,35,45,30,0x90caf9);building(40,40,28,20,28,0xa5d6a7);building(-120,-40,30,30,30,0xce93d8);building(120,40,30,40,30,0xfff59d);building(0,-120,50,15,30,0xffcc80);building(0,120,40,30,30,0xbcaaa4);
+function makePerson(x,z,shirt){var g=new THREE.Group();var legMat=new THREE.MeshLambertMaterial({color:0x222222});var l1=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.8,0.3),legMat);l1.position.set(-0.2,0.4,0);var l2=l1.clone();l2.position.x=0.2;var body=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.1,0.5),new THREE.MeshLambertMaterial({color:shirt}));body.position.y=1.35;var head=new THREE.Mesh(new THREE.SphereGeometry(0.35,10,10),new THREE.MeshLambertMaterial({color:0xffccbc}));head.position.y=2.25;var hair=new THREE.Mesh(new THREE.SphereGeometry(0.36,10,10),new THREE.MeshLambertMaterial({color:0x111111}));hair.position.y=2.35;hair.scale.y=0.6;g.add(l1,l2,body,head,hair);g.position.set(x,0,z);scene.add(g);return {g:g,x:x,z:z,dir:Math.random()*6,shirt:shirt};}
+var peds=[];var colors=[0xff0000,0x00ff00,0x0000ff,0xffff00,0xff00ff,0x00ffff];for(var i=0;i<30;i++)peds.push(makePerson(-100+Math.random()*200,-100+Math.random()*200,colors[i%6]));
+function makeCar(x,z,col){var g=new THREE.Group();var body=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,2),new THREE.MeshLambertMaterial({color:col}));body.position.y=0.8;var top=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.9,1.8),new THREE.MeshLambertMaterial({color:0x222222}));top.position.y=1.8;g.add(body,top);var wheelG=new THREE.CylinderGeometry(0.45,0.45,0.4,12);var wheelM=new THREE.MeshLambertMaterial({color:0x111111});[[ -1.4,0.9],[-1.4,-0.9],[1.4,0.9],[1.4,-0.9]].forEach(function(p){var w=new THREE.Mesh(wheelG,wheelM);w.rotation.x=Math.PI/2;w.position.set(p[0],0.45,p[1]);g.add(w);});g.position.set(x,0,z);scene.add(g);return {g:g,x:x,z:z,ang:Math.random()*6,col:col,hp:100};}
+var cars=[];for(var i=0;i<10;i++)cars.push(makeCar(-90+Math.random()*180,-90+Math.random()*180,[0xff3b3b,0x2196F3,0xffd600,0xffffff,0xff9800][i%5]));
+var playerG=new THREE.Group();var pBody=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.2,0.5),new THREE.MeshLambertMaterial({color:0xe91e63}));pBody.position.y=1.3;var pHead=new THREE.Mesh(new THREE.SphereGeometry(0.35,10,10),new THREE.MeshLambertMaterial({color:0xffccbc}));pHead.position.y=2.3;playerG.add(pBody,pHead);playerG.position.set(0,0,5);scene.add(playerG);
+var P={x:0,z:5,onFoot:true,car:null,ang:0,hp:100};var cash=0,stars=0,mission=0,started=false;
+var missions=['Find a car and get in!','Drive to Chatsworth Centre (orange building)!','Pick up passenger!','Escape police!','Go to Hospital (blue building)!'];
+function setMsg(t){document.getElementById('msg').innerText=t;}
+function setMission(){document.getElementById('mt').innerText='Mission '+(mission+1)+'/5: '+missions[mission];}
+setMission();
 var joy={x:0,y:0};var joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
-function joyMove(e){e.preventDefault();var r=joyEl.getBoundingClientRect();var t=e.touches?e.touches[0]:e;joy.x=(t.clientX-r.left-55)/55;joy.y=(t.clientY-r.top-55)/55;var l=Math.hypot(joy.x,joy.y);if(l>1){joy.x/=l;joy.y/=l;}knob.style.left=(30+joy.x*25)+'px';knob.style.top=(30+joy.y*25)+'px';}
-function joyEnd(){joy.x=0;joy.y=0;knob.style.left='30px';knob.style.top='30px';}
-joyEl.addEventListener('touchstart',joyMove,{passive:false});joyEl.addEventListener('touchmove',joyMove,{passive:false});joyEl.addEventListener('touchend',joyEnd);joyEl.addEventListener('mousedown',joyMove);addEventListener('mouseup',joyEnd);
-function startGame(){if(started)return;started=true;document.getElementById('start').style.display='none';msg('Welcome to Chatsworth! Find a car!');}
+function jm(e){e.preventDefault();var r=joyEl.getBoundingClientRect();var t=e.touches?e.touches[0]:e;joy.x=(t.clientX-r.left-60)/60;joy.y=(t.clientY-r.top-60)/60;var l=Math.hypot(joy.x,joy.y);if(l>1){joy.x/=l;joy.y/=l;}knob.style.left=(33+joy.x*25)+'px';knob.style.top=(33+joy.y*25)+'px';}
+joyEl.addEventListener('touchstart',jm,{passive:false});joyEl.addEventListener('touchmove',jm,{passive:false});joyEl.addEventListener('touchend',function(){joy.x=0;joy.y=0;knob.style.left='33px';knob.style.top='33px';});
+function startGame(){started=true;document.getElementById('start').style.display='none';}
 document.getElementById('startBtn').addEventListener('click',startGame);document.getElementById('startBtn').addEventListener('touchstart',function(e){e.preventDefault();startGame();},{passive:false});
-function enterExit(){if(!started)return;if(P.onFoot){var best=null,bd=80;cars.forEach(c=>{if(c.dead)return;var d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;best=c;}});if(best){P.onFoot=false;P.car=best;document.getElementById('modeTxt').innerText='DRIVING';msg('Driving! Steer with joystick');if(mission==0){mission=1;sayMission();cash+=50;}}else{msg('Go closer to a car!');}}else{P.onFoot=true;P.x=P.car.x+35;P.y=P.car.y+35;P.car=null;document.getElementById('modeTxt').innerText='ON FOOT';}}
-function shoot(){if(!started||!P.onFoot)return;var a=Math.atan2(joy.y,joy.x);if(joy.x==0&&joy.y==0)a=P.ang;bullets.push({x:P.x,y:P.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,life:30});stars=Math.min(5,stars+1);}
-document.getElementById('enterBtn').addEventListener('click',enterExit);document.getElementById('enterBtn').addEventListener('touchstart',function(e){e.preventDefault();enterExit();},{passive:false});
-document.getElementById('shootBtn').addEventListener('click',shoot);document.getElementById('shootBtn').addEventListener('touchstart',function(e){e.preventDefault();shoot();},{passive:false});
-addEventListener('keydown',function(e){if(e.key.toLowerCase()=='e')enterExit();if(e.key==' ')shoot();});
-function loop(){
-var px=P.onFoot?P.x:P.car.x,py=P.onFoot?P.y:P.car.y;
+function enterExit(){if(!started)return;if(P.onFoot){var best=null,bd=6;cars.forEach(function(c){var d=Math.hypot(c.x-P.x,c.z-P.z);if(d<bd){bd=d;best=c;}});if(best){P.onFoot=false;P.car=best;document.getElementById('mode').innerText='DRIVING';setMsg('Driving! Use joystick');if(mission==0){mission=1;setMission();cash+=50;}}else setMsg('Go closer to a car!');}else{P.onFoot=true;P.x=P.car.x+3;P.z=P.car.z+3;P.car=null;document.getElementById('mode').innerText='ON FOOT';}}
+document.getElementById('enter').addEventListener('click',enterExit);document.getElementById('enter').addEventListener('touchstart',function(e){e.preventDefault();enterExit();},{passive:false});
+document.getElementById('shoot').addEventListener('click',function(){stars=Math.min(5,stars+1);setMsg('Shot! Police coming!');});document.getElementById('shoot').addEventListener('touchstart',function(e){e.preventDefault();stars=Math.min(5,stars+1);setMsg('Shot! Police coming!');},{passive:false});
+function animate(){
 if(started){
-if(P.onFoot){P.x+=joy.x*4;P.y+=joy.y*4;if(joy.x||joy.y)P.ang=Math.atan2(joy.y,joy.x);}else{var c=P.car;if(joy.y<-0.2){c.x+=Math.cos(c.ang)*7;c.y+=Math.sin(c.ang)*7;}if(joy.y>0.2){c.x-=Math.cos(c.ang)*3;c.y-=Math.sin(c.ang)*3;}if(joy.x)c.ang+=joy.x*0.07;}
-P.x=Math.max(20,Math.min(W-20,P.x));P.y=Math.max(20,Math.min(H-20,P.y));if(P.car){P.car.x=Math.max(30,Math.min(W-30,P.car.x));P.car.y=Math.max(30,Math.min(H-30,P.car.y));}
-bullets.forEach(function(b){b.x+=b.vx;b.y+=b.vy;b.life--;peds.forEach(function(p){if(Math.hypot(p.x-b.x,p.y-b.y)<20){p.hp=0;b.life=0;cash+=20;}});cops.forEach(function(cp){if(Math.hypot(cp.x-b.x,cp.y-b.y)<25){cp.hp-=40;b.life=0;if(cp.hp<=0){cash+=100;cp.dead=true;}}});});bullets=bullets.filter(function(b){return b.life>0;});
-peds=peds.filter(function(p){return p.hp>0;});if(peds.length<20)peds.push({x:Math.random()*3000,y:Math.random()*3000,hp:100});
-if(stars>0&&cops.length<stars+1&&Math.random()<0.03)cops.push({x:px+400,y:py+400,hp:100,dead:false});
-cops.forEach(function(cp){if(cp.dead)return;var d=Math.hypot(px-cp.x,py-cp.y);if(d>1){cp.x+=(px-cp.x)/d*4;cp.y+=(py-cp.y)/d*4;}if(d<35){if(P.onFoot)P.hp-=1;else if(P.car)P.car.hp-=1;if(P.hp<=0){P.hp=100;P.x=1400;P.y=1400;stars=0;cash=Math.max(0,cash-200);msg('WASTED! Respawn at Hospital -R200');}}});cops=cops.filter(function(c){return !c.dead;});
-if(P.car&&P.car.hp<=0&&!P.car.dead){P.car.dead=true;msg('Car destroyed! Find another car!');P.onFoot=true;P.x=P.car.x+40;P.y=P.car.y+40;P.car=null;}
-if(mission==1&&P.car&&Math.hypot(P.car.x-1500,P.car.y-500)<200){mission=2;sayMission();cash+=200;msg('Centre reached! +R200');}
-if(mission==2&&Math.hypot(px-500,py-800)<100){mission=3;sayMission();cash+=300;msg('Passenger picked! +R300');}
-if(mission==3&&stars==0&&P.car){mission=4;sayMission();cash+=400;msg('Escaped! +R400 - Go to Hospital');}
-if(mission==4&&Math.hypot(px-1400,py-1400)<150){mission=0;sayMission();cash+=500;msg('MISSION COMPLETE! +R500! New round!');}
-if(stars>0&&Math.random()<0.002)stars--;try{localStorage.setItem('gtaChat',JSON.stringify({cash:cash}));}catch(e){}
-document.getElementById('cash').innerText=cash;document.getElementById('starsTxt').innerText='⭐'.repeat(stars);document.getElementById('hpBar').style.width=P.hp+'%';document.getElementById('carBar').style.width=(P.car?P.car.hp:100)+'%';
+if(P.onFoot){P.x+=joy.x*0.25;P.z+=joy.y*0.25;if(joy.x||joy.y)P.ang=Math.atan2(joy.x,joy.y);playerG.position.set(P.x,0,P.z);playerG.rotation.y=P.ang;}else{var c=P.car;if(joy.y<-0.2){c.x+=Math.sin(c.ang)*0.5;c.z+=Math.cos(c.ang)*0.5;}if(joy.y>0.2){c.x-=Math.sin(c.ang)*0.25;c.z-=Math.cos(c.ang)*0.25;}if(joy.x)c.ang+=joy.x*0.06;c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.ang;P.x=c.x;P.z=c.z;}
+peds.forEach(function(p){p.dir+= (Math.random()-0.5)*0.1;p.x+=Math.sin(p.dir)*0.08;p.z+=Math.cos(p.dir)*0.08;if(p.x>120)p.x=-120;if(p.x<-120)p.x=120;if(p.z>120)p.z=-120;if(p.z<-120)p.z=120;p.g.position.set(p.x,0,p.z);p.g.rotation.y=p.dir;p.g.position.y=Math.abs(Math.sin(Date.now()*0.01))*0.15;});
+if(mission==1&&P.car&&Math.hypot(P.car.x-(-40),P.car.z-(-40))<20){mission=2;setMission();cash+=200;setMsg('Centre reached! +R200');}
+if(mission==2&&Math.hypot(P.x-20,P.z-20)<10){mission=3;setMission();cash+=300;setMsg('Passenger picked! +R300');}
+if(mission==3&&stars==0&&P.car){mission=4;setMission();cash+=400;setMsg('Escaped! +R400');}
+if(mission==4&&Math.hypot(P.x-(-40),P.z-40)<20){mission=0;setMission();cash+=500;setMsg('MISSION COMPLETE! +R500');}
+if(stars>0&&Math.random()<0.002)stars--;
+document.getElementById('cash').innerText=cash;document.getElementById('stars').innerText='⭐'.repeat(stars);
 }
-var camX=px-450,camY=py-300;camX=Math.max(0,Math.min(W-900,camX));camY=Math.max(0,Math.min(H-600,camY));
-ctx.fillStyle='#2e7d32';ctx.fillRect(0,0,900,600);ctx.save();ctx.translate(-camX,-camY);
-ctx.fillStyle='#333';for(var x=0;x<W;x+=250){ctx.fillRect(x,0,80,H);ctx.fillRect(0,x,W,80);}ctx.fillStyle='#ffd600';ctx.font='bold 18px Arial';ctx.fillText('CHATSWORTH MAIN RD',100,130);ctx.fillText('ARENA PARK DR',100,380);ctx.fillText('WESTCLIFF RD',100,630);
-buildings.forEach(function(b){ctx.fillStyle='#8d6e63';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText(b.n,b.x+8,b.y+20);ctx.fillStyle='#90caf9';for(var i=0;i<3;i++)ctx.fillRect(b.x+10+i*30,b.y+40,20,20);});
-peds.forEach(function(p){ctx.fillStyle='#ffccbc';ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill();});
-cars.forEach(function(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.ang);ctx.fillStyle=c.dead?'#111':c.col;ctx.fillRect(-28,-13,56,26);ctx.fillStyle='#111';ctx.fillRect(-18,-13,10,26);ctx.fillRect(8,-13,10,26);ctx.restore();});
-cops.forEach(function(cp){ctx.fillStyle='#2196F3';ctx.fillRect(cp.x-28,cp.y-13,56,26);ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('POLICE',cp.x-20,cp.y+4);});
-bullets.forEach(function(b){ctx.fillStyle='#ffd600';ctx.fillRect(b.x-3,b.y-3,6,6);});
-if(P.onFoot){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(P.x,P.y,11,0,7);ctx.fill();ctx.fillStyle='#e91e63';ctx.beginPath();ctx.arc(P.x,P.y,6,0,7);ctx.fill();}
-ctx.restore();requestAnimationFrame(loop);}loop();
-</script></body></html>   
+var px=P.x,pz=P.z;cam.position.set(px+Math.sin(P.ang)*0+8,10,pz+10);cam.lookAt(px,1,pz);
+ren.render(scene,cam);requestAnimationFrame(animate);}animate();
+addEventListener('resize',function(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+</script></body></html>
